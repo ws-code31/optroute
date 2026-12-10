@@ -27,7 +27,7 @@ export default function App() {
   useEffect(() => {
     getConfig()
       .then(setConfig)
-      .catch((e) => setError(`Failed to load config: ${e.message}`));
+      .catch((e) => setError(`Impossible de charger la configuration : ${e.message}`));
   }, []);
 
   // Capture the browser's install prompt so we can trigger it from our own
@@ -101,15 +101,15 @@ export default function App() {
     setResult(null);
 
     if (!depot) {
-      setError("Please add a starting point first.");
+      setError("Ajoutez d'abord un point de départ.");
       return;
     }
     if (stops.length === 0) {
-      setError("Please add at least one stop.");
+      setError("Ajoutez au moins un arrêt.");
       return;
     }
     if (!stopsComplete) {
-      setError("Each stop needs a number of products (≥ 1) and a delivery time window.");
+      setError("Chaque arrêt doit avoir un nombre de produits (≥ 1) et un créneau de livraison.");
       return;
     }
 
@@ -130,7 +130,12 @@ export default function App() {
       setResult(data);
       setActiveTab("map");
     } catch (e) {
-      setError(e.data?.detail || e.message || "Something went wrong. Please try again.");
+      const d = e.data?.detail;
+      setError(
+        typeof d === "string" && d.includes("No feasible")
+          ? "Aucun itinéraire ne respecte vos contraintes (horaires de livraison, capacité, heures de travail). Élargissez les créneaux ou retirez un arrêt."
+          : typeof d === "string" ? d : e.message === "Request failed" || !e.message ? "Une erreur est survenue. Veuillez réessayer." : e.message
+      );
     } finally {
       setLoading(false);
     }
@@ -140,7 +145,7 @@ export default function App() {
     return (
       <div className="loading">
         <span className="spinner" />
-        {error || "Loading…"}
+        {error || "Chargement…"}
       </div>
     );
   }
@@ -152,11 +157,11 @@ export default function App() {
           <header className="app-header">
             <div className="brand-text">
               <h1>OptRoute</h1>
-              <p>Smart route optimization</p>
+              <p>Optimisation intelligente de tournées</p>
             </div>
             {installPrompt && (
-              <button type="button" className="install-btn" onClick={handleInstall} title="Install app">
-                📲 Install
+              <button type="button" className="install-btn" onClick={handleInstall} title="Installer l'application">
+                📲 Installer
               </button>
             )}
           </header>
@@ -165,29 +170,29 @@ export default function App() {
             <section className="card">
               <div className="card-head">
                 <span className="step-num">1</span>
-                <h2>Starting point</h2>
+                <h2>Point de départ</h2>
               </div>
               {depot ? (
                 <div className="chip">
                   <span className="chip-icon">🏠</span>
                   <span className="chip-text" title={depot.address}>{depot.address}</span>
-                  <button className="chip-clear" onClick={handleClearDepot} aria-label="Change starting point">×</button>
+                  <button className="chip-clear" onClick={handleClearDepot} aria-label="Changer le point de départ">×</button>
                 </div>
               ) : (
-                <LocationSearch placeholder="Search your depot or warehouse…" onPlaceSelected={handleDepotSelected} />
+                <LocationSearch placeholder="Rechercher votre dépôt ou entrepôt…" onPlaceSelected={handleDepotSelected} />
               )}
             </section>
 
             <section className="card">
               <div className="card-head">
                 <span className="step-num">2</span>
-                <h2>Stops</h2>
+                <h2>Arrêts</h2>
                 {stops.length > 0 && <span className="count-badge">{stops.length}</span>}
                 {stops.length > 0 && (
-                  <button className="link-btn" onClick={handleClearStops}>Clear</button>
+                  <button className="link-btn" onClick={handleClearStops}>Effacer</button>
                 )}
               </div>
-              <LocationSearch placeholder="Add a delivery stop…" onPlaceSelected={handleStopSelected} bias={depot} />
+              <LocationSearch placeholder="Ajouter un arrêt de livraison…" onPlaceSelected={handleStopSelected} bias={depot} />
               <StopList stops={stops} onRemove={handleRemoveStop} onUpdate={handleUpdateStop} />
             </section>
 
@@ -199,12 +204,12 @@ export default function App() {
                 aria-expanded={showSettings}
               >
                 <span className="step-num">3</span>
-                <h2>Vehicle settings</h2>
+                <h2>Paramètres du véhicule</h2>
                 <span className={`chevron ${showSettings ? "open" : ""}`}>⌄</span>
               </button>
               {showSettings && (
                 <div className="settings-body">
-                  <label htmlFor="vehicleCapacity">Capacity</label>
+                  <label htmlFor="vehicleCapacity">Capacité</label>
                   <input
                     id="vehicleCapacity"
                     type="number"
@@ -213,7 +218,7 @@ export default function App() {
                     onChange={(e) => setVehicleCapacity(parseInt(e.target.value, 10) || 1)}
                   />
 
-                  <label htmlFor="shift">Working hours</label>
+                  <label htmlFor="shift">Heures de travail</label>
                   <div className="time-range" id="shift">
                     <input type="time" value={shiftStart} onChange={(e) => setShiftStart(e.target.value)} />
                     <span>–</span>
@@ -228,14 +233,14 @@ export default function App() {
 
           <footer className="sidebar-footer">
             {stops.length > 0 && !stopsComplete && (
-              <div className="footer-hint">⚠ Set the number of products and a delivery time for every stop.</div>
+              <div className="footer-hint">⚠ Indiquez le nombre de produits et un créneau de livraison pour chaque arrêt.</div>
             )}
             {error && <div className="error-box">{error}</div>}
             <button type="button" className="optimize-btn" onClick={handleOptimize} disabled={!canOptimize}>
               {loading ? (
-                <><span className="spinner sm" /> Optimizing…</>
+                <><span className="spinner sm" /> Optimisation…</>
               ) : (
-                <>⚡ Optimize route</>
+                <>⚡ Optimiser la tournée</>
               )}
             </button>
           </footer>
@@ -247,10 +252,10 @@ export default function App() {
 
         <nav className="tab-bar">
           <button className={activeTab === "plan" ? "active" : ""} onClick={() => setActiveTab("plan")}>
-            ✏️ Plan
+            ✏️ Planifier
           </button>
           <button className={activeTab === "map" ? "active" : ""} onClick={() => setActiveTab("map")}>
-            🗺️ Map{result ? " ✓" : ""}
+            🗺️ Carte{result ? " ✓" : ""}
           </button>
         </nav>
       </div>

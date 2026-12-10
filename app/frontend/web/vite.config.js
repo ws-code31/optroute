@@ -14,13 +14,14 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"],
       manifest: {
-        name: "OptRoute — Route Optimization",
+        name: "OptRoute — Optimisation de tournées",
         short_name: "OptRoute",
-        description: "Plan the shortest delivery route in seconds.",
+        description: "Planifiez la tournée de livraison la plus courte en quelques secondes.",
         theme_color: "#5b5ff5",
         background_color: "#eef0f8",
+        lang: "fr",
         display: "standalone",
-        start_url: "/",
+        start_url: "/app.html",
         icons: [
           { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
           { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
@@ -28,6 +29,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        navigateFallback: "/app.html",
         navigateFallbackDenylist: [/^\/(config|optimize|addresses)/],
         runtimeCaching: [
           {
@@ -46,6 +48,7 @@ export default defineConfig({
     }),
   ],
   build: {
+    rollupOptions: { input: { main: "index.html", app: "app.html" } },
     outDir: "../static",
     emptyOutDir: true,
   },

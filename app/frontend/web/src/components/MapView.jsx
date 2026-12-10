@@ -104,7 +104,7 @@ function RouteLegend({ result, stops }) {
           <div className="route-legend-row" key={stopId}>
             <span className="route-legend-swatch" style={{ background: color }} />
             <span className="route-legend-label">
-              <strong>Step {i + 1}</strong>
+              <strong>Étape {i + 1}</strong>
               <span className="route-legend-order">{nameById[stopId] ?? stopId}</span>
             </span>
           </div>
@@ -132,7 +132,7 @@ export default function MapView({ mapId, depot, stops, result }) {
 
         {depot && (
           <AdvancedMarker position={{ lat: depot.lat, lng: depot.lon }}>
-            <MarkerBadge label="D" color="#000000" title={`Depot: ${depot.address}`} />
+            <MarkerBadge label="D" color="#000000" title={`Dépôt : ${depot.address}`} />
           </AdvancedMarker>
         )}
 
@@ -141,7 +141,7 @@ export default function MapView({ mapId, depot, stops, result }) {
           const label = info ? String(info.order + 1) : String(i + 1);
           const color = info ? info.color : "#666666";
           const title = info
-            ? `${stop.address}\nVehicle: ${info.vehicleId}\nStop ${info.order + 1} of ${result.routes.find((r) => r.vehicle_id === info.vehicleId).stops.length}\nETA: ${info.etaStr}`
+            ? `${stop.address}\nVéhicule : ${info.vehicleId}\nArrêt ${info.order + 1} sur ${result.routes.find((r) => r.vehicle_id === info.vehicleId).stops.length}\nArrivée : ${info.etaStr}`
             : stop.address;
 
           return (

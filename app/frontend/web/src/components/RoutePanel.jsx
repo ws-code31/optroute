@@ -21,7 +21,7 @@ export default function RoutePanel({ result, stops }) {
 
         return (
           <div className="result-card" key={route.vehicle_id}>
-            <h3 className="result-title">✓ Optimized route</h3>
+            <h3 className="result-title">✓ Tournée optimisée</h3>
 
             <div className="result-metrics">
               <div className="metric">
@@ -30,11 +30,11 @@ export default function RoutePanel({ result, stops }) {
               </div>
               <div className="metric">
                 <span className="metric-val">{formatDuration(route.duration)}</span>
-                <span className="metric-lbl">duration</span>
+                <span className="metric-lbl">durée</span>
               </div>
               <div className="metric">
                 <span className="metric-val">{route.stops.length}</span>
-                <span className="metric-lbl">stops</span>
+                <span className="metric-lbl">arrêts</span>
               </div>
             </div>
 

@@ -3,8 +3,8 @@ export default function StopList({ stops, onRemove, onUpdate }) {
     return (
       <div className="empty-stops">
         <span className="empty-icon">🧭</span>
-        <p>No stops yet</p>
-        <small>Search above to add delivery locations.</small>
+        <p>Aucun arrêt pour l'instant</p>
+        <small>Utilisez la recherche ci-dessus pour ajouter des lieux de livraison.</small>
       </div>
     );
   }
@@ -25,7 +25,7 @@ export default function StopList({ stops, onRemove, onUpdate }) {
                 type="button"
                 className="icon-btn danger"
                 onClick={() => onRemove(stop.id)}
-                aria-label="Remove stop"
+                aria-label="Supprimer l'arrêt"
               >
                 ×
               </button>
@@ -33,30 +33,30 @@ export default function StopList({ stops, onRemove, onUpdate }) {
 
             <div className="stop-fields">
               <div className="field">
-                <label>Number of products needed <span className="req">*</span></label>
+                <label>Nombre de produits à livrer <span className="req">*</span></label>
                 <input
                   type="number"
                   min="1"
-                  placeholder="e.g. 5"
+                  placeholder="ex. 5"
                   value={stop.demand}
                   onChange={(e) => onUpdate(stop.id, { demand: e.target.value })}
                 />
               </div>
               <div className="field">
-                <label>Delivery time <span className="req">*</span></label>
+                <label>Créneau de livraison <span className="req">*</span></label>
                 <div className="time-range small">
                   <input
                     type="time"
                     value={stop.timeWindowStart}
                     onChange={(e) => onUpdate(stop.id, { timeWindowStart: e.target.value })}
-                    aria-label="Deliver after"
+                    aria-label="Livrer après"
                   />
                   <span>–</span>
                   <input
                     type="time"
                     value={stop.timeWindowEnd}
                     onChange={(e) => onUpdate(stop.id, { timeWindowEnd: e.target.value })}
-                    aria-label="Deliver before"
+                    aria-label="Livrer avant"
                   />
                 </div>
               </div>
