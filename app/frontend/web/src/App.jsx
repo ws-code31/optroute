@@ -97,6 +97,15 @@ export default function App() {
   const stopsComplete = stops.every(isStopComplete);
   const canOptimize = depot && stops.length > 0 && stopsComplete && !loading;
 
+  // Dès qu'un résultat arrive, on le fait défiler dans la vue pour que l'utilisateur le voie.
+  useEffect(() => {
+    if (!result) return;
+    const t = setTimeout(() => {
+      document.getElementById("results")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
+    return () => clearTimeout(t);
+  }, [result]);
+
   const handleOptimize = async () => {
     setError("");
     setResult(null);
@@ -131,7 +140,8 @@ export default function App() {
     try {
       const data = await optimize(requestBody);
       setResult(data);
-      setActiveTab("map");
+      // Sur mobile, on reste sur l'onglet Planifier pour afficher le résultat tout de suite.
+      setActiveTab("plan");
     } catch (e) {
       const d = e.data?.detail;
       setError(
@@ -242,7 +252,7 @@ export default function App() {
               )}
             </section>
 
-            <RoutePanel result={result} stops={stops} />
+            <RoutePanel result={result} stops={stops} onShowMap={() => setActiveTab("map")} />
           </div>
 
           <footer className="sidebar-footer">

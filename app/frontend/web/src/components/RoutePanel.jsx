@@ -7,13 +7,21 @@ function formatDuration(seconds) {
   return h ? `${h}h${String(m).padStart(2, "0")}` : `${m} min`;
 }
 
-export default function RoutePanel({ result, stops }) {
+export default function RoutePanel({ result, stops, onShowMap }) {
   if (!result) return null;
 
   const nameById = Object.fromEntries((stops ?? []).map((s) => [s.id, s.address?.split(",")[0] ?? s.id]));
 
   return (
-    <div className="results">
+    <div className="results" id="results">
+      <div className="results-banner">
+        <span>✓ Tournée prête</span>
+        {onShowMap && (
+          <button type="button" className="results-map-btn" onClick={onShowMap}>
+            🗺️ Voir sur la carte
+          </button>
+        )}
+      </div>
       {result.vehicles_available > 1 && (
         <div className="fleet-summary">
           <span className="fleet-count">{result.vehicles_used}</span>
