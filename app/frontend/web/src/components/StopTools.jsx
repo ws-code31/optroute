@@ -29,7 +29,7 @@ export default function StopTools({ stops, defaults, setDefaults, onApplyAll, on
       )}
 
       <details className="bulk-bar">
-        <summary>Valeurs pour tous les arrêts</summary>
+        <summary>Pour tous les arrêts</summary>
         <div className="bulk-row">
           <label>
             <span>Produits</span>
@@ -45,8 +45,7 @@ export default function StopTools({ stops, defaults, setDefaults, onApplyAll, on
           </label>
         </div>
         <div className="bulk-actions">
-          <button type="button" className="chip solid" onClick={onApplyAll} disabled={stops.length === 0}>Appliquer à tous</button>
-          <small>Les nouveaux arrêts reçoivent automatiquement ces valeurs.</small>
+          <button type="button" className="chip solid" onClick={onApplyAll} disabled={stops.length === 0}>Appliquer</button>
         </div>
       </details>
     </div>

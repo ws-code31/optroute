@@ -17,9 +17,9 @@ function vehicleReason(result, stops, capacity) {
   if (!total || !cap) return null;
   const byCapacity = Math.ceil(total / cap);
   if (byCapacity >= used) {
-    return `${total} produits à livrer, capacité de ${capacity} par véhicule : au moins ${byCapacity} véhicules sont nécessaires.`;
+    return `${total} produits · capacité ${capacity} → ${byCapacity} véhicules minimum`;
   }
-  return `La capacité suffirait pour ${byCapacity} véhicule${byCapacity > 1 ? "s" : ""}, mais les créneaux de livraison ou les heures de travail obligent à en utiliser ${used}.`;
+  return `Les créneaux ou les horaires imposent ${used} véhicules.`;
 }
 
 export default function RoutePanel({ result, stops, capacity, onShowMap }) {
@@ -31,22 +31,34 @@ export default function RoutePanel({ result, stops, capacity, onShowMap }) {
   return (
     <div className="results" id="results">
       <div className="results-banner">
-        <span>✓ Tournée prête</span>
+        <span>✓ Prêt</span>
         {onShowMap && (
           <button type="button" className="results-map-btn" onClick={onShowMap}>
-            🗺️ Voir sur la carte
+            🗺️ Carte
           </button>
         )}
       </div>
       {result.vehicles_available > 1 && (
         <div className="fleet-summary">
-          <span className="fleet-count">{result.vehicles_used}</span>
-          <span className="fleet-text">
-            véhicule{result.vehicles_used > 1 ? "s" : ""} nécessaire{result.vehicles_used > 1 ? "s" : ""} sur {result.vehicles_available}
-            {result.vehicles_available > result.vehicles_used
-              ? ` — ${result.vehicles_available - result.vehicles_used} reste${result.vehicles_available - result.vehicles_used > 1 ? "nt" : ""} au dépôt`
-              : ""}
-          </span>
+          <div className="fleet-big">
+            <span className="fleet-count">{result.vehicles_used}</span>
+            <span className="fleet-of">/ {result.vehicles_available}</span>
+          </div>
+          <div className="fleet-body">
+            <div className="fleet-label">véhicule{result.vehicles_used > 1 ? "s" : ""} utilisé{result.vehicles_used > 1 ? "s" : ""}</div>
+            <div className="fleet-icons" aria-hidden="true">
+              {Array.from({ length: result.vehicles_available }, (_, i) => (
+                <svg key={i} className={i < result.vehicles_used ? "veh on" : "veh off"} viewBox="0 0 32 20" width="34" height="22">
+                  <path d="M1 3h17v11H1z M18 7h7l5 4v3H18z" fill="currentColor" />
+                  <circle cx="8" cy="16" r="3" fill="#fff" stroke="currentColor" strokeWidth="2" />
+                  <circle cx="24" cy="16" r="3" fill="#fff" stroke="currentColor" strokeWidth="2" />
+                </svg>
+              ))}
+            </div>
+            {result.vehicles_available > result.vehicles_used && (
+              <div className="fleet-free">{result.vehicles_available - result.vehicles_used} au dépôt, inutile{result.vehicles_available - result.vehicles_used > 1 ? "s" : ""}</div>
+            )}
+          </div>
         </div>
       )}
       {reason && <div className="fleet-reason">ℹ️ {reason}</div>}
