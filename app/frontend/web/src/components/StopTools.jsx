@@ -18,7 +18,7 @@ export default function StopTools({ stops, defaults, setDefaults, onApplyAll, on
       {available.length > 0 && (
         <div className="quick-add">
           <div className="tools-label">Ajout rapide (un clic)</div>
-          <div className="chips">
+          <div className="chips scroll-row">
             {available.map(([name, lat, lon]) => (
               <button type="button" key={name} className="chip" onClick={() => onQuickAdd({ address: `${name}, Oran, Algérie`, lat, lon })}>
                 + {name}
@@ -28,8 +28,8 @@ export default function StopTools({ stops, defaults, setDefaults, onApplyAll, on
         </div>
       )}
 
-      <div className="bulk-bar">
-        <div className="tools-label">Valeurs pour tous les arrêts</div>
+      <details className="bulk-bar">
+        <summary>Valeurs pour tous les arrêts</summary>
         <div className="bulk-row">
           <label>
             <span>Produits</span>
@@ -48,7 +48,7 @@ export default function StopTools({ stops, defaults, setDefaults, onApplyAll, on
           <button type="button" className="chip solid" onClick={onApplyAll} disabled={stops.length === 0}>Appliquer à tous</button>
           <small>Les nouveaux arrêts reçoivent automatiquement ces valeurs.</small>
         </div>
-      </div>
+      </details>
     </div>
   );
 }
