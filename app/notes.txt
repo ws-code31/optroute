@@ -1,0 +1,10 @@
+prendre en compte : 
+- les types de cartons ( emballage )
+- les types de véhicule
+
+
+un seul camion 
+
+https://www.protid.com/en/home-en/
+
+- systeme de distrubution (pre-vente, gestion de commandes, achat , distrubition)

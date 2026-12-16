@@ -8,7 +8,8 @@ import StopCards from "./components/StopCards.jsx";
 import T from "./lib/text.js";
 import { norm, COUNTRY } from "./lib/communes.js";
 import RoutePanel from "./components/RoutePanel.jsx";
-import { getConfig, optimize } from "./lib/api.js";
+import Login from "./components/Login.jsx";
+import { getConfig, getMe, logout, optimize } from "./lib/api.js";
 import { timeToSeconds } from "./lib/time.js";
 
 // Valeurs par défaut : dépôt à Es Sénia et 4 arrêts à Oran (coordonnées approximatives).
@@ -42,11 +43,35 @@ export default function App() {
   const [activeTab, setActiveTab] = useState("plan");
   const [installPrompt, setInstallPrompt] = useState(null);
 
-  useEffect(() => {
-    getConfig()
-      .then(setConfig)
-      .catch((e) => setError(`Impossible de charger la configuration : ${e.message}`));
+  const [needLogin, setNeedLogin] = useState(false);
+  const [userEmail, setUserEmail] = useState(null);
+
+  // Vérifie la session, puis charge la configuration.
+  const loadApp = useCallback(() => {
+    setError("");
+    getMe()
+      .then((me) => {
+        setUserEmail(me.email);
+        setNeedLogin(false);
+        return getConfig().then(setConfig);
+      })
+      .catch((e) => {
+        if (e.status === 401) setNeedLogin(true);
+        else setError(`Impossible de charger la configuration : ${e.message}`);
+      });
   }, []);
+
+  useEffect(() => {
+    loadApp();
+  }, [loadApp]);
+
+  const handleLogout = async () => {
+    await logout().catch(() => {});
+    setConfig(null);
+    setResult(null);
+    setUserEmail(null);
+    setNeedLogin(true);
+  };
 
   // Capture the browser's install prompt so we can trigger it from our own
   // button instead of relying on the browser's (often hidden) affordance.
@@ -190,6 +215,11 @@ export default function App() {
       // Sur mobile, on reste sur l'onglet Planifier pour afficher le résultat tout de suite.
       setActiveTab("plan");
     } catch (e) {
+      if (e.status === 401) {
+        setConfig(null);
+        setNeedLogin(true);
+        return;
+      }
       const d = e.data?.detail;
       setError(
         typeof d === "string" && d.includes("No feasible")
@@ -200,6 +230,8 @@ export default function App() {
       setLoading(false);
     }
   };
+
+  if (needLogin) return <Login onSuccess={loadApp} />;
 
   if (!config) {
     return (
@@ -219,6 +251,11 @@ export default function App() {
               <h1>OptRoute</h1>
               <p>Optimisation intelligente de tournées</p>
             </div>
+            {userEmail && (
+              <button type="button" className="install-btn" onClick={handleLogout} title={userEmail}>
+                Déconnexion
+              </button>
+            )}
             {installPrompt && (
               <button type="button" className="install-btn" onClick={handleInstall} title="Installer l'application">
                 📲 Installer
